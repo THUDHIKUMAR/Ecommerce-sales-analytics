@@ -1,0 +1,105 @@
+import numpy as np
+import pandas as pd
+
+# Load dataset
+data = pd.read_excel("C:/Users/Abcom/Downloads/DOC-20250215-WA0002.xlsx")
+print("Original Data:\n", data)
+
+# Check shape (rows, columns)
+print("Shape of data:", data.shape)
+
+# Create a copy of dataset
+df = data.copy()
+print("Copy of Data:", df)
+
+# Print column names
+print("Columns:", df.columns)
+
+# Print datatype of each column
+print("Data Types:", df.dtypes)
+
+# Missing values in %
+print("Missing Value Percentage:",
+      round((df.isnull().sum() / len(df)) * 100, 2))
+
+# Drop missing values
+df_dropna = df.dropna()
+
+# Drop missing value for a specific column
+df_no_profit_null = df.dropna(subset=['Profit'])
+
+# Drop a column
+df_without_postal = df.drop(columns=['Postal Code'])
+
+# Filter numerical columns
+numerical_data = df.select_dtypes(include=["int64", "float64"])
+
+# Filter object columns
+object_data = df.select_dtypes(include=["object"])
+print("Object Columns:", object_data)
+
+# Sales column datatype
+print(df['Sales'].dtypes)
+
+# Access single column
+print(df['Sales'])
+
+# Filter special characters
+df_clean_sales = df[df['Sales'].astype(str).str.contains(r'[A-Za-z0-9\s]', na=False)]
+
+# Replace special characters using regex
+df['Sales'] = df['Sales'].astype(str).str.replace(r'[^0-9.]', '', regex=True)
+
+# Most repeated value in a column
+print("\nMode of Segment:", df['Segment'].mode()[0])
+
+# Summary statistics
+print("\nDescribe:\n", df.describe(include='all').T)
+
+# Filter rows where Profit = null
+print("\nRows with Null Profit:\n", df[df['Profit'].isnull()])
+
+# Replace missing Profit using median
+df['Profit'] = df['Profit'].fillna(df['Profit'].median())
+
+# Check duplicates
+print("\nDuplicate Rows:", df.duplicated().sum())
+
+# Remove duplicates
+df = df.drop_duplicates()
+
+# Groupby examples
+grouped_profit = df.groupby('Sub-Category')[['Profit']].sum().reset_index()
+print("\nGrouped Profit by Sub_Category:\n", grouped_profit)
+
+grouped_state = df.groupby('State').agg({'Quantity': 'sum', 'Profit': 'mean'})
+print("\nGrouped by State:\n", grouped_state)
+
+# Filtering (OR condition)
+filter_or = df[(df['Quantity'] > 10) | (df['Segment'] == 'Consumer')]
+
+# Filtering (AND condition)
+filter_and = df[(df['Quantity'] > 10) & (df['Segment'] == 'Consumer')]
+
+print("\nFiltered (AND):\n", filter_and)
+print("\nFiltered (OR):\n", filter_or)
+
+# Filtering (NOT)
+filter_not = df[~(df['Segment'] == 'Consumer')]
+print("\nFiltered (NOT):\n", filter_not)
+
+# Sorting by Profit
+sorted_data = df.sort_values(by='Profit', ascending=False)
+print("\nSorted by Profit:\n", sorted_data)
+
+# Date features
+df['Year'] = df['Order Date'].dt.year
+df['Month'] = df['Order Date'].dt.month_name()
+df['Day'] = df['Order Date'].dt.day
+
+print("\nDate Extracted Columns:\n", df[['Order Date', 'Year', 'Month', 'Day']])
+
+# Export final processed data
+df.to_csv("processed_df.csv", index=False)
+print("\nProcessed file saved as processed_df.csv")
+
